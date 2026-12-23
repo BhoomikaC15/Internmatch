@@ -1,0 +1,21 @@
+{% extends "base.html" %}
+{% block body_class %}landing{% endblock %}
+{% block body %}
+<section class="hero">
+  <div class="hero-copy">
+    <p class="hero-kicker"><span aria-hidden="true">✦</span> YOUR NEXT OPPORTUNITY STARTS HERE</p>
+    <h1>Know why you fit before you apply.</h1>
+    <p>Add your skills. See every internship scored, explained and ranked.</p>
+    <a class="btn dark" href="{{ url_for('register') }}">Build my skill profile</a>
+  </div>
+  <div class="sample" aria-label="Example match">
+    <span class="sample-icon sample-icon-spark" aria-hidden="true">✦</span>
+    <span class="sample-icon sample-icon-check" aria-hidden="true">✓</span>
+    <p class="muted">Example: Python Developer Intern</p>
+    <b>62%</b>
+    <p><span class="chip hit">Python</span><span class="chip hit">SQL</span><span class="chip hit">Git</span><span class="chip miss">Flask</span><span class="chip pref">REST APIs</span></p>
+    <p><strong><span class="sample-check" aria-hidden="true">✓</span> Learn Flask and this becomes 85%.</strong></p>
+  </div>
+</section>
+<p class="domains">{% for d in DOMAINS %}<span>{{ d }}</span>{% endfor %}</p>
+{% endblock %}

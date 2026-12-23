@@ -1,0 +1,11 @@
+{% extends "base.html" %}
+{% from "macros.html" import card %}
+{% block body %}
+<h2>Internships ranked for you</h2>
+<p class="filters">
+  <a class="chip {{ 'on' if not domain }}" href="{{ url_for('internships') }}">All</a>
+  {% for d in DOMAINS %}<a class="chip {{ 'on' if d == domain }}" href="{{ url_for('internships', domain=d) }}">{{ d }}</a>{% endfor %}
+</p>
+<p class="muted">Green: you have it. Red: missing required. Dashed: missing preferred.</p>
+{% for item, m in rows %}{{ card(item, m) }}{% else %}<p>No internships in this domain.</p>{% endfor %}
+{% endblock %}

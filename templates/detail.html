@@ -1,0 +1,59 @@
+{% extends "base.html" %}
+{% from "macros.html" import chips %}
+{% block body %}
+<h2>{{ item.title }}</h2>
+<p class="muted">{{ item.company }} · {{ item.domain }} · {{ item.location }} · {{ item.stipend }}/month</p>
+<p>{{ item.description }}</p>
+<section class="panel match-panel">
+  <div class="match-overview">
+    <div class="match-score" style="--score: {{ m.score }}%" role="img" aria-label="Match score: {{ m.score }} percent">
+      <span>{{ m.score }}%</span>
+    </div>
+    <div class="match-overview-copy">
+      <p class="eyebrow">YOUR MATCH</p>
+      <h3>{% if m.score >= 80 %}Excellent fit{% elif m.score >= 60 %}Good potential{% elif m.score >= 40 %}Some overlap{% else %}Skills to build{% endif %}</h3>
+      <p class="muted">Your score reflects required skills first, then preferred skills and proficiency.</p>
+      <progress max="100" value="{{ m.score }}" aria-label="Overall match score"></progress>
+    </div>
+  </div>
+  <div class="match-groups">
+    <section class="match-group required-group">
+      <h4>Required skills <span class="skill-count">{{ m.req_hit|length }}/{{ item.required|length }} matched</span></h4>
+      {% if item.required %}
+        <div class="skill-list">{{ chips(m.req_hit, 'hit') }}{{ chips(m.req_miss, 'miss') }}</div>
+        <div class="match-meter"><progress max="{{ m.req_weight }}" value="{{ m.req_points }}" aria-label="Required skill contribution"></progress><span>{{ m.req_points }} / {{ m.req_weight }} points</span></div>
+      {% else %}<p class="muted">No required skills listed.</p>{% endif %}
+      {% if m.weak %}<p class="match-note">Beginner level: {{ chips(m.weak, 'weak') }}</p>{% endif %}
+    </section>
+    <section class="match-group preferred-group">
+      <h4>Preferred skills <span class="skill-count">{{ m.pref_hit|length }}/{{ item.preferred|length }} matched</span></h4>
+      {% if item.preferred %}
+        <div class="skill-list">{{ chips(m.pref_hit, 'hit') }}{{ chips(m.pref_miss, 'pref') }}</div>
+        <div class="match-meter"><progress max="{{ m.pref_weight }}" value="{{ m.pref_points }}" aria-label="Preferred skill contribution"></progress><span>{{ m.pref_points }} / {{ m.pref_weight }} points</span></div>
+      {% else %}<p class="muted">No preferred skills listed.</p>{% endif %}
+    </section>
+  </div>
+</section>
+{% if boosts %}<section class="panel suggestions-panel">
+  <div class="suggestion-heading"><div><p class="eyebrow">NEXT STEPS</p><h3>Ways to improve your match</h3></div><span class="muted">Sorted by impact</span></div>
+  <p class="muted">Potential scores assume you build or demonstrate the skill at project level.</p>
+  <div class="suggestion-list">
+    {% for s, new in boosts %}
+    <article class="suggestion">
+      <span class="suggestion-icon" aria-hidden="true">↗</span>
+      <div class="suggestion-copy"><strong>{{ 'Strengthen' if s in m.weak else 'Learn' }} {{ s }}</strong><span class="muted">Potential match</span></div>
+      <strong class="suggestion-score">{{ new }}%</strong>
+    </article>
+    {% endfor %}
+  </div>
+</section>{% endif %}
+<form method="post" action="{{ url_for('track', iid=item.id) }}" class="panel">
+  <h3>Track this internship</h3>
+  <input type="hidden" name="csrf" value="{{ csrf }}">
+  <select name="status">
+    {% for s in STATUSES %}<option {{ 'selected' if saved and saved.status == s }}>{{ s }}</option>{% endfor %}
+    {% if saved %}<option value="Remove">Remove from tracker</option>{% endif %}
+  </select>
+  <button class="btn">Update</button>
+</form>
+{% endblock %}

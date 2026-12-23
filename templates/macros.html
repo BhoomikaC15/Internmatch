@@ -1,0 +1,18 @@
+{% macro chips(names, kind) %}
+  {% for n in names %}<span class="chip {{ kind }}">{{ n }}</span>{% endfor %}
+{% endmacro %}
+
+{% macro card(item, m) %}
+<article class="card">
+  <div class="score"><b>{{ m.score }}%</b><progress max="100" value="{{ m.score }}"></progress></div>
+  <div>
+    <h3><a href="{{ url_for('detail', iid=item.id) }}">{{ item.title }}</a></h3>
+    <p class="muted">{{ item.company }} · {{ item.domain }} · {{ item.location }} · {{ item.stipend }}/month</p>
+    <p>{{ chips(m.req_hit + m.pref_hit, 'hit') }}{{ chips(m.req_miss, 'miss') }}{{ chips(m.pref_miss, 'pref') }}</p>
+    <p class="muted">Why: {{ m.req_hit|length }} of {{ item.required|length }} required and
+      {{ m.pref_hit|length }} of {{ item.preferred|length }} preferred skills matched.
+      {% if m.weak %}Weak: {{ m.weak|join(', ') }}.{% endif %}
+      {% if m.req_miss %}Missing required: {{ m.req_miss|join(', ') }}.{% endif %}</p>
+  </div>
+</article>
+{% endmacro %}

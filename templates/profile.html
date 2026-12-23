@@ -1,0 +1,83 @@
+{% extends "base.html" %}
+{% macro project(p) %}
+<div class="entry">
+  <label>Project title<input name="project_title" value="{{ p.title }}" maxlength="120"></label>
+  <label>What it does<input name="project_description" value="{{ p.description }}" maxlength="300"></label>
+  <label>GitHub link (optional)<input type="url" name="project_github" value="{{ p.github }}" maxlength="200" placeholder="https://github.com/you/repo"></label>
+  <button type="button" class="link danger remove">Remove project</button>
+</div>
+{% endmacro %}
+{% macro experience(e) %}
+<div class="entry">
+  <label>Role<input name="exp_role" value="{{ e.role }}" maxlength="120"></label>
+  <label>Organisation<input name="exp_organisation" value="{{ e.organisation }}" maxlength="120"></label>
+  <label>Duration<input name="exp_duration" value="{{ e.duration }}" maxlength="60" placeholder="June to August 2026"></label>
+  <button type="button" class="link danger remove">Remove experience</button>
+</div>
+{% endmacro %}
+{% block body %}
+<form method="post" class="panel">
+  <div class="profile-intro">
+    <span class="avatar avatar-large" aria-hidden="true">{{ f.name[:1]|upper if f.name else '?' }}</span>
+    <div><p class="eyebrow">STUDENT PROFILE</p><h2>My profile</h2><p class="muted">Keep your experience and skills up to date to improve your matches.</p></div>
+  </div>
+  <input type="hidden" name="csrf" value="{{ csrf }}">
+  <label>Name<input name="name" value="{{ f.name }}" required></label>
+  <label>Age<input type="number" name="age" min="15" max="60" value="{{ f.age }}" required></label>
+  <label>Education<input name="education" value="{{ f.education }}" placeholder="B.Tech CSE, 3rd year"></label>
+  <label>Interests<input name="interests" value="{{ f.interests }}"></label>
+  <fieldset><legend>Preferred domains</legend>
+    {% for d in DOMAINS %}<label class="pick"><input type="checkbox" name="domains" value="{{ d }}" {{ 'checked' if d in f.domains }}> {{ d }}</label>{% endfor %}
+  </fieldset>
+  <fieldset><legend>Projects</legend>
+    <div id="projects">{% for p in f.projects %}{{ project(p) }}{% endfor %}</div>
+    <button type="button" class="btn ghost" data-add="project">+ Add project</button>
+  </fieldset>
+  <fieldset><legend>Work experience</legend>
+    <div id="experiences">{% for e in f.experiences %}{{ experience(e) }}{% endfor %}</div>
+    <button type="button" class="btn ghost" data-add="experience">+ Add experience</button>
+  </fieldset>
+  <fieldset><legend>Technical skills</legend>
+    <p class="muted">Tick a skill, then drag its slider. Advanced needs a project. Professional needs work experience.</p>
+    <input id="skill-search" placeholder="Search skills..." aria-label="Search skills">
+    {% for s in skills %}{% set level = f.levels.get(s.id) %}
+    <div class="skill">
+      <label><input type="checkbox" name="skills" value="{{ s.id }}" {{ 'checked' if level }}> {{ s.name }}</label>
+      <input type="range" name="level_{{ s.id }}" min="1" max="4" step="1" value="{{ level or 1 }}" aria-label="{{ s.name }} level">
+      <output></output>
+    </div>
+    {% endfor %}
+  </fieldset>
+  <button class="btn">Save profile</button>
+</form>
+<template id="project-row">{{ project({}) }}</template>
+<template id="experience-row">{{ experience({}) }}</template>
+<script>
+const LEVELS = {{ LEVELS|tojson }};
+document.querySelectorAll('.skill').forEach(row => {
+  const box = row.querySelector('[type=checkbox]');
+  const slider = row.querySelector('[type=range]');
+  const show = () => {
+    slider.hidden = !box.checked;
+    row.querySelector('output').textContent = box.checked ? LEVELS[slider.value] : '';
+    slider.setAttribute('aria-valuetext', LEVELS[slider.value]);
+  };
+  box.addEventListener('change', show);
+  slider.addEventListener('input', show);
+  show();
+});
+document.querySelectorAll('[data-add]').forEach(btn => btn.addEventListener('click', () => {
+  const kind = btn.dataset.add;
+  document.getElementById(kind + 's').append(
+    document.getElementById(kind + '-row').content.cloneNode(true));
+}));
+document.addEventListener('click', e => {
+  if (e.target.matches('.remove')) e.target.closest('.entry').remove();
+});
+document.getElementById('skill-search').addEventListener('input', e => {
+  const q = e.target.value.toLowerCase();
+  document.querySelectorAll('.skill').forEach(r =>
+    r.hidden = !r.querySelector('label').textContent.toLowerCase().includes(q));
+});
+</script>
+{% endblock %}

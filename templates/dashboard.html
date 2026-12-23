@@ -1,0 +1,26 @@
+{% extends "base.html" %}
+{% from "macros.html" import card, chips %}
+{% block body %}
+<h2>Hello, {{ user.name }}</h2>
+<div class="grid">
+  <section class="panel"><h3>My skills</h3>
+    {% if user.skills %}{% for n, l in user.levels.items() %}<span class="chip hit">{{ n }} · {{ LEVELS[l] }}</span>{% endfor %}{% else %}
+    <p>No skills yet. <a href="{{ url_for('profile') }}">Add them</a> to get matches.</p>{% endif %}
+  </section>
+  <section class="panel"><h3>Skills to learn next</h3>
+    <ul>{% for s, n in top_gaps %}<li><b>{{ s }}</b> is required by {{ n }} internship{{ 's' if n > 1 }}</li>{% else %}<li>No gaps.</li>{% endfor %}</ul>
+  </section>
+</div>
+{% if user.projects or user.experiences %}<section class="panel"><h3>Projects and experience</h3>
+  <ul>{% for p in user.projects %}<li><b>{{ p.title }}</b> {{ p.description }} {% if p.github %}<a href="{{ p.github }}" target="_blank" rel="noopener">GitHub</a>{% endif %}</li>{% endfor %}
+  {% for e in user.experiences %}<li><b>{{ e.role }}</b>, {{ e.organisation }} {{ e.duration }}</li>{% endfor %}</ul>
+</section>{% endif %}
+<section class="panel"><h3>Application tracker</h3>
+  {% if apps %}<table><tr><th>Internship</th><th>Company</th><th>Status</th></tr>
+  {% for a in apps %}<tr><td><a href="{{ url_for('detail', iid=a.internship_id) }}">{{ a.internship.title }}</a></td><td>{{ a.internship.company }}</td><td><span class="chip">{{ a.status }}</span></td></tr>{% endfor %}
+  </table>{% else %}<p class="muted">Nothing saved yet.</p>{% endif %}
+</section>
+<h3>Your top matches</h3>
+{% for item, m in rows %}{{ card(item, m) }}{% endfor %}
+<p><a href="{{ url_for('internships') }}">See all internships</a></p>
+{% endblock %}

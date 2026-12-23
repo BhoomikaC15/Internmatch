@@ -1,0 +1,40 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>InternMatch</title>
+  <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body class="{% block body_class %}{% endblock %}">
+<nav>
+  <a class="brand" href="{{ url_for('home') }}">InternMatch</a>
+  <div class="nav-links">
+  {% if user and not user.is_admin %}
+    <a href="{{ url_for('dashboard') }}">Dashboard</a>
+    <a href="{{ url_for('internships') }}">Internships</a>
+    <a href="{{ url_for('profile') }}">My profile</a>
+  {% elif user %}
+    <a href="{{ url_for('admin') }}">Manage internships</a>
+  {% endif %}
+  {% if user %}
+    <span class="user-identity">
+      <span class="avatar" aria-hidden="true">{{ user.name[:1]|upper }}</span>
+      <span class="user-name">{{ user.name }}</span>
+    </span>
+    <form method="post" action="{{ url_for('logout') }}">
+      <input type="hidden" name="csrf" value="{{ csrf }}">
+      <button class="link">Log out</button>
+    </form>
+  {% else %}
+    <a href="{{ url_for('login') }}">Log in</a>
+    <a href="{{ url_for('register') }}">Register</a>
+  {% endif %}
+  </div>
+</nav>
+<main>
+  {% for msg in get_flashed_messages() %}<p class="flash">{{ msg }}</p>{% endfor %}
+  {% block body %}{% endblock %}
+</main>
+</body>
+</html>
